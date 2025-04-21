@@ -13,7 +13,7 @@ from apps.modules.auth.models import User
 from core.exception import CustomException
 from utils import status
 from datetime import timedelta, datetime
-from apps.modules.auth.crud import UserDal
+from apps.modules.auth.dal import UserDal
 
 
 class Auth(BaseModel):

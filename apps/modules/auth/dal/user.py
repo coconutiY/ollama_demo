@@ -7,8 +7,8 @@ from sqlalchemy.orm.strategy_options import _AbstractLoad, joinedload
 
 from fastapi import UploadFile
 from application import setting
-from apps.modules.auth.dal.dept import DeptDal
-from apps.modules.auth.dal.role import RoleDal
+from apps.modules.auth.dal import DeptDal
+from apps.modules.auth.dal import RoleDal
 from apps.modules.auth.params import UserParams
 from core.crud import DalBase
 from core.exception import CustomException
