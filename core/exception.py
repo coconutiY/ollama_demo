@@ -42,7 +42,7 @@ def register_exception(app: FastAPI):
         """
         if DEBUG:
             print("请求地址", request.url.__str__())
-            print("捕捉到重写CustomException异常异常：custom_exception_handler")
+            print("捕捉到重写CustomException异常：custom_exception_handler")
             print(exc.desc)
             print(exc.msg)
         # 打印栈信息，方便追踪排查异常
@@ -59,7 +59,7 @@ def register_exception(app: FastAPI):
         """
         if DEBUG:
             print("请求地址", request.url.__str__())
-            print("捕捉到重写HTTPException异常异常：unicorn_exception_handler")
+            print("捕捉到重写HTTPException异常：unicorn_exception_handler")
             print(exc.detail)
         # 打印栈信息，方便追踪排查异常
         logger.exception(exc)
@@ -78,7 +78,7 @@ def register_exception(app: FastAPI):
         """
         if DEBUG:
             print("请求地址", request.url.__str__())
-            print("捕捉到重写请求验证异常异常：validation_exception_handler")
+            print("捕捉到重写RequestValidationError异常：validation_exception_handler")
             print(exc.errors())
         # 打印栈信息，方便追踪排查异常
         logger.exception(exc)

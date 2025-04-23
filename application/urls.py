@@ -10,7 +10,7 @@ from apps.modules.system.api.file_api import app as file_app
 from apps.modules.system.api.settings_api import app as setting_app
 from apps.modules.system.api.sms_api import app as sms_app
 from apps.modules.system.api.task_api import app as task_app
-
+from apps.modules.ollama.api.deepseek_api import app as r1_app
 
 
 urlpatterns = [
@@ -25,4 +25,5 @@ urlpatterns = [
     {"ApiRouter": sms_app, "prefix": "/api/sms", "tags": ["短信管理"]},
     {"ApiRouter": task_app, "prefix": "/api/task", "tags": ["定时任务"]},
     {"ApiRouter": record_app, "prefix": "/api/record", "tags": ["日志管理"]},
+    {"ApiRouter": r1_app, "prefix": "/api/r1", "tags": ["deepseek-r1"]},
 ]
