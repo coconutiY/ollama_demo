@@ -20,7 +20,7 @@ async def get_roles(
         params: RoleParams = Depends(),
         auth: Auth = Depends(FullAdminAuth(permissions=["auth.role.list"]))
 ):
-    datas, count = await RoleDal(auth.db).get_datas(**params.dict(), v_return_count=True)
+    datas, count = await RoleDal(auth.db).get_datas(**params.dict(), return_count=True)
     return SuccessResponse(datas, count=count)
 
 
@@ -33,7 +33,7 @@ async def create_role(role: RoleIn, auth: Auth = Depends(FullAdminAuth(permissio
 async def delete_roles(ids: IdList = Depends(), auth: Auth = Depends(FullAdminAuth(permissions=["auth.role.delete"]))):
     if 1 in ids.ids:
         return ErrorResponse("不能删除管理员角色")
-    await RoleDal(auth.db).delete_datas(ids.ids, v_soft=False)
+    await RoleDal(auth.db).delete_datas(ids.ids, soft=False)
     return SuccessResponse("删除成功")
 
 
@@ -61,5 +61,5 @@ async def get_role(
     model = Role
     options = [joinedload(model.menus), joinedload(model.depts)]
     schema = RoleOut
-    return SuccessResponse(await RoleDal(auth.db).get_data(data_id, v_options=options, v_schema=schema))
+    return SuccessResponse(await RoleDal(auth.db).get_data(data_id, options=options, schema=schema))
 

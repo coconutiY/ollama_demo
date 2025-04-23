@@ -53,6 +53,8 @@ class MenuDal(DalBase):
         :param user:
         :return:
         """
+        if user is None:
+            raise CustomException("当前登录用户为空！", code=400)
         if any([i.is_admin for i in user.roles]):
             sql = select(self.model) \
                 .where(self.model.disabled == 0, self.model.menu_type != "2", self.model.is_delete == false())
@@ -61,7 +63,7 @@ class MenuDal(DalBase):
         else:
             options = [joinedload(User.roles).subqueryload(Role.menus)]
             from apps.modules.auth.dal.user import UserDal
-            user = await UserDal(self.db).get_data(user.id, v_options=options)
+            user = await UserDal(self.db).get_data(user.id, options=options)
             datas = set()
             for role in user.roles:
                 for menu in role.menus:
@@ -144,12 +146,12 @@ class MenuDal(DalBase):
                 item[children] = sorted(item[children], key=lambda menu: menu[order])
         return result
 
-    async def delete_datas(self, ids: list[int], v_soft: bool = False, **kwargs) -> None:
+    async def delete_datas(self, ids: list[int], soft: bool = False, **kwargs) -> None:
         """
         删除多个菜单
         如果存在角色关联则无法删除
         :param ids: 数据集
-        :param v_soft: 是否执行软删除
+        :param soft: 是否执行软删除
         :param kwargs: 其他更新字段
         :return:
         """
@@ -157,7 +159,7 @@ class MenuDal(DalBase):
         from apps.modules.auth.dal.role import RoleDal
         role_dal = RoleDal(self.db)
         
-        count = await role_dal.get_count(v_join=[["menus"]], v_where=[self.model.id.in_(ids)])
+        count = await role_dal.get_count(join=[["menus"]], where=[self.model.id.in_(ids)])
         if count > 0:
             raise CustomException("无法删除存在角色关联的菜单", code=400)
-        await super(MenuDal, self).delete_datas(ids, v_soft, **kwargs)
+        await super(MenuDal, self).delete_datas(ids, soft, **kwargs)

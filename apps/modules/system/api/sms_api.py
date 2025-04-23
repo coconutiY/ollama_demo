@@ -16,7 +16,7 @@ app = APIRouter()
 
 @app.post("/sms/send", summary="发送短信验证码（阿里云服务）")
 async def sms_send(telephone: str, rd: Redis = Depends(redis_getter), auth: Auth = Depends(OpenAuth())):
-    user = await UserDal(auth.db).get_data(telephone=telephone, v_return_none=True)
+    user = await UserDal(auth.db).get_data(telephone=telephone, return_none=True)
     if not user:
         return ErrorResponse("手机号不存在！")
     sms = CodeSMS(telephone, rd)

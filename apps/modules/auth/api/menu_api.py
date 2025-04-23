@@ -41,7 +41,7 @@ async def create_menu(menu: Menu, auth: Auth = Depends(FullAdminAuth(permissions
 
 @app.delete("/menus", summary="批量删除菜单", description="硬删除, 如果存在角色关联则无法删除")
 async def delete_menus(ids: IdList = Depends(), auth: Auth = Depends(FullAdminAuth(permissions=["auth.menu.delete"]))):
-    await MenuDal(auth.db).delete_datas(ids.ids, v_soft=False)
+    await MenuDal(auth.db).delete_datas(ids.ids, soft=False)
     return SuccessResponse("删除成功")
 
 
@@ -59,7 +59,7 @@ async def get_menus(
         auth: Auth = Depends(FullAdminAuth(permissions=["auth.menu.view", "auth.menu.update"]))
 ):
     schema = MenuSimpleOut
-    return SuccessResponse(await MenuDal(auth.db).get_data(data_id, v_schema=schema))
+    return SuccessResponse(await MenuDal(auth.db).get_data(data_id, schema=schema))
 
 
 @app.get("/role/menus/tree/{role_id}", summary="获取菜单列表树信息以及角色菜单权限ID，角色权限使用")

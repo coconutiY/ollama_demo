@@ -44,26 +44,26 @@ class MongoManage:
     async def get_data(
             self,
             _id: str = None,
-            v_return_none: bool = False,
-            v_schema: Any = None,
+            return_none: bool = False,
+            schema: Any = None,
             **kwargs
     ) -> dict | None:
         """
         获取单个数据，默认使用 ID 查询，否则使用关键词查询
         :param _id: 数据 ID
-        :param v_return_none: 是否返回空 None，否则抛出异常，默认抛出异常
-        :param v_schema: 指定使用的序列化对象
+        :param return_none: 是否返回空 None，否则抛出异常，默认抛出异常
+        :param schema: 指定使用的序列化对象
         """
         if _id and self.is_object_id:
             kwargs["_id"] = ObjectId(_id)
         params = self.filter_condition(**kwargs)
         data = await self.collection.find_one(params)
-        if not data and v_return_none:
+        if not data and return_none:
             return None
         elif not data:
             raise CustomException("查找失败，未查找到对应数据", code=status.HTTP_404_NOT_FOUND)
-        elif data and v_schema:
-            return jsonable_encoder(v_schema(**data))
+        elif data and schema:
+            return jsonable_encoder(schema(**data))
         return data
 
     async def create_data(self, data: dict | Any) -> InsertOneResult:
@@ -110,10 +110,10 @@ class MongoManage:
             self,
             page: int = 1,
             limit: int = 10,
-            v_schema: Any = None,
-            v_order: str = None,
-            v_order_field: str = None,
-            v_return_objs: bool = False,
+            schema: Any = None,
+            order: str = None,
+            order_field: str = None,
+            return_objs: bool = False,
             **kwargs
     ):
         """
@@ -124,10 +124,10 @@ class MongoManage:
         params = self.filter_condition(**kwargs)
         cursor = self.collection.find(params)
 
-        if v_order or v_order_field:
-            v_order_field = v_order_field if v_order_field else 'create_datetime'
-            v_order = -1 if v_order in self.ORDER_FIELD else 1
-            cursor.sort(v_order_field, v_order)
+        if order or order_field:
+            order_field = order_field if order_field else 'create_datetime'
+            order = -1 if order in self.ORDER_FIELD else 1
+            cursor.sort(order_field, order)
 
         if limit != 0:
             # 对查询应用排序(sort)，跳过(skip)或限制(limit)
@@ -138,10 +138,10 @@ class MongoManage:
             data = json.loads(dumps(row))
             datas.append(data)
 
-        if not datas or v_return_objs:
+        if not datas or return_objs:
             return datas
-        elif v_schema:
-            datas = [jsonable_encoder(v_schema(**data)) for data in datas]
+        elif schema:
+            datas = [jsonable_encoder(schema(**data)) for data in datas]
         elif self.schema:
             datas = [jsonable_encoder(self.schema(**data)) for data in datas]
         return datas

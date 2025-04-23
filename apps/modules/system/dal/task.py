@@ -26,8 +26,8 @@ class TaskDal(MongoManage):
     async def get_task(
             self,
             _id: str = None,
-            v_return_none: bool = False,
-            v_schema: Any = None,
+            return_none: bool = False,
+            schema: Any = None,
             **kwargs
     ) -> dict | None:
         """
@@ -38,8 +38,8 @@ class TaskDal(MongoManage):
         last_run_datetime: 在 scheduler_task_record 中获取该任务最近一次执行完成的时间
 
         :param _id: 数据 ID
-        :param v_return_none: 是否返回空 None，否则抛出异常，默认抛出异常
-        :param v_schema: 指定使用的序列化对象
+        :param return_none: 是否返回空 None，否则抛出异常，默认抛出异常
+        :param schema: 指定使用的序列化对象
         """
         if _id:
             kwargs["_id"] = ("ObjectId", _id)
@@ -105,22 +105,22 @@ class TaskDal(MongoManage):
         cursor = self.collection.aggregate(pipeline)
         result = await cursor.to_list(length=None)
         data = result[0]['documents']
-        if not data and v_return_none:
+        if not data and return_none:
             return None
         elif not data:
             raise CustomException("未查找到对应数据", code=status.HTTP_404_NOT_FOUND)
         data = data[0]
-        if data and v_schema:
-            return jsonable_encoder(v_schema(**data))
+        if data and schema:
+            return jsonable_encoder(schema(**data))
         return data
 
     async def get_tasks(
             self,
             page: int = 1,
             limit: int = 10,
-            v_schema: Any = None,
-            v_order: str = None,
-            v_order_field: str = None,
+            schema: Any = None,
+            order: str = None,
+            order_field: str = None,
             **kwargs
     ) -> tuple:
         """
@@ -130,8 +130,8 @@ class TaskDal(MongoManage):
         is_active: 只有在 scheduler_task_jobs 任务运行表中存在相同 _id 才表示任务添加成功，任务状态才为 True
         last_run_datetime: 在 scheduler_task_record 中获取该任务最近一次执行完成的时间
         """
-        v_order_field = v_order_field if v_order_field else 'create_datetime'
-        v_order = -1 if v_order in self.ORDER_FIELD else 1
+        order_field = order_field if order_field else 'create_datetime'
+        order = -1 if order in self.ORDER_FIELD else 1
         params = self.filter_condition(**kwargs)
         pipeline = [
             {
@@ -184,7 +184,7 @@ class TaskDal(MongoManage):
             {
                 '$facet': {
                     'documents': [
-                        {'$sort': {v_order_field: v_order}},
+                        {'$sort': {order_field: order}},
                         {'$limit': limit},
                         {'$skip': (page - 1) * limit}
                     ],
@@ -200,8 +200,8 @@ class TaskDal(MongoManage):
         count = result[0]['count'][0]['total'] if result[0]['count'] else 0
         if count == 0:
             return [], 0
-        elif v_schema:
-            datas = [jsonable_encoder(v_schema(**data)) for data in datas]
+        elif schema:
+            datas = [jsonable_encoder(schema(**data)) for data in datas]
         elif self.schema:
             datas = [jsonable_encoder(self.schema(**data)) for data in datas]
         return datas, count
@@ -241,10 +241,10 @@ class TaskDal(MongoManage):
         data_dict = data.model_dump()
         is_active = data_dict.pop('is_active')
         insert_result = await super().create_data(data_dict)
-        obj = await self.get_task(insert_result.inserted_id, v_schema=TaskSimpleOut)
+        obj = await self.get_task(insert_result.inserted_id, schema=TaskSimpleOut)
 
         # 如果分组不存在则新增分组
-        group = await TaskGroupDal(self.db).get_data(value=data.group, v_return_none=True)
+        group = await TaskGroupDal(self.db).get_data(value=data.group, return_none=True)
         if not group:
             await TaskGroupDal(self.db).create_data({"value": data.group})
 
@@ -265,10 +265,10 @@ class TaskDal(MongoManage):
         data_dict = data.model_dump()
         is_active = data_dict.pop('is_active')
         await super(TaskDal, self).put_data(_id, data)
-        obj: dict = await self.get_task(_id, v_schema=TaskSimpleOut)
+        obj: dict = await self.get_task(_id, schema=TaskSimpleOut)
 
         # 如果分组不存在则新增分组
-        group = await TaskGroupDal(self.db).get_data(value=data.group, v_return_none=True)
+        group = await TaskGroupDal(self.db).get_data(value=data.group, return_none=True)
         if not group:
             await TaskGroupDal(self.db).create_data({"value": data.group})
 
@@ -305,7 +305,7 @@ class TaskDal(MongoManage):
         """
         执行一次任务
         """
-        obj: dict = await self.get_data(_id, v_schema=TaskSimpleOut)
+        obj: dict = await self.get_data(_id, schema=TaskSimpleOut)
         message = {
             "operation": self.JobOperation.add.value,
             "task": {

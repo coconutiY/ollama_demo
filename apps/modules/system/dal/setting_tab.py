@@ -19,10 +19,10 @@ class SettingsTabDal(DalBase):
         options = [joinedload(model.settings)]
         datas = await self.get_datas(
             limit=0,
-            v_options=options,
+            options=options,
             classify=("in", classify),
             disabled=False,
-            v_return_objs=True,
+            return_objs=True,
             hidden=hidden
         )
         return self.__generate_values(datas)
@@ -35,10 +35,10 @@ class SettingsTabDal(DalBase):
         options = [joinedload(model.settings)]
         datas = await self.get_datas(
             limit=0,
-            v_options=options,
+            options=options,
             tab_name=("in", tab_names),
             disabled=False,
-            v_return_objs=True,
+            return_objs=True,
             hidden=hidden
         )
         return self.__generate_values(datas)

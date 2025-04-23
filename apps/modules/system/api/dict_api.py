@@ -16,7 +16,7 @@ app = APIRouter()
 
 @app.get("/dict/types", summary="获取字典类型列表")
 async def get_dict_types(p: DictTypeParams = Depends(), auth: Auth = Depends(AllUserAuth())):
-    datas, count = await DictTypeDal(auth.db).get_datas(**p.dict(), v_return_count=True)
+    datas, count = await DictTypeDal(auth.db).get_datas(**p.dict(), return_count=True)
     return SuccessResponse(datas, count=count)
 
 
@@ -53,7 +53,7 @@ async def put_dict_types(data_id: int, data: DictType, auth: Auth = Depends(AllU
 @app.get("/dict/types/{data_id}", summary="获取字典类型详细")
 async def get_dict_type(data_id: int, auth: Auth = Depends(AllUserAuth())):
     schema = DictTypeSimpleOut
-    return SuccessResponse(await DictTypeDal(auth.db).get_data(data_id, v_schema=schema))
+    return SuccessResponse(await DictTypeDal(auth.db).get_data(data_id, schema=schema))
 
 
 @app.post("/dict/details", summary="创建字典元素")
@@ -63,13 +63,13 @@ async def create_dict_details(data: DictDetails, auth: Auth = Depends(AllUserAut
 
 @app.get("/dict/details", summary="获取单个字典类型下的字典元素列表，分页")
 async def get_dict_details(params: DictDetailParams = Depends(), auth: Auth = Depends(AllUserAuth())):
-    datas, count = await DictDetailsDal(auth.db).get_datas(**params.dict(), v_return_count=True)
+    datas, count = await DictDetailsDal(auth.db).get_datas(**params.dict(), return_count=True)
     return SuccessResponse(datas, count=count)
 
 
 @app.delete("/dict/details", summary="批量删除字典元素", description="硬删除")
 async def delete_dict_details(ids: IdList = Depends(), auth: Auth = Depends(AllUserAuth())):
-    await DictDetailsDal(auth.db).delete_datas(ids.ids, v_soft=False)
+    await DictDetailsDal(auth.db).delete_datas(ids.ids, soft=False)
     return SuccessResponse("删除成功")
 
 
@@ -81,4 +81,4 @@ async def put_dict_details(data_id: int, data: DictDetails, auth: Auth = Depends
 @app.get("/dict/details/{data_id}", summary="获取字典元素详情")
 async def get_dict_detail(data_id: int, auth: Auth = Depends(AllUserAuth())):
     schema = DictDetailsSimpleOut
-    return SuccessResponse(await DictDetailsDal(auth.db).get_data(data_id, v_schema=schema))
+    return SuccessResponse(await DictDetailsDal(auth.db).get_data(data_id, schema=schema))

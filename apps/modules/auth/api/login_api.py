@@ -46,7 +46,7 @@ async def api_login_for_access_token(
     data: OAuth2PasswordRequestForm = Depends(),
     db: AsyncSession = Depends(db_getter)
 ):
-    user = await UserDal(db).get_data(telephone=data.username, v_return_none=True)
+    user = await UserDal(db).get_data(telephone=data.username, return_none=True)
     error_code = status.HTTP_401_UNAUTHORIZED
     if not user:
         raise CustomException(status_code=error_code, code=error_code, msg="该手机号不存在")
@@ -119,7 +119,7 @@ async def wx_login_for_access_token(
         if not telephone:
             raise ValueError("无效Code")
         data.telephone = telephone
-        user = await UserDal(db).get_data(telephone=telephone, v_return_none=True)
+        user = await UserDal(db).get_data(telephone=telephone, return_none=True)
         if not user:
             raise ValueError("手机号不存在")
         elif not user.is_active:

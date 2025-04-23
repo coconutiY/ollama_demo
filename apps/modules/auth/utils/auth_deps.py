@@ -15,7 +15,7 @@ async def get_user_dal(db: AsyncSession = db_getter()):
     :param db: 数据库会话
     :return: UserDal实例
     """
-    from apps.modules.auth.dal import UserDal
+    from apps.modules.auth.dal.user import UserDal
     return UserDal(db)
 
 

@@ -28,9 +28,9 @@ async def get_users(
     schema = UserOut
     datas, count = await UserDal(auth.db).get_datas(
         **params.dict(),
-        v_options=options,
-        v_schema=schema,
-        v_return_count=True
+        options=options,
+        schema=schema,
+        return_count=True
     )
     return SuccessResponse(datas, count=count)
 
@@ -46,7 +46,7 @@ async def delete_users(ids: IdList = Depends(), auth: Auth = Depends(FullAdminAu
         return ErrorResponse("不能删除当前登录用户")
     elif 1 in ids.ids:
         return ErrorResponse("不能删除超级管理员用户")
-    await UserDal(auth.db).delete_datas(ids=ids.ids, v_soft=True, is_active=False)
+    await UserDal(auth.db).delete_datas(ids=ids.ids, soft=True, is_active=False)
     return SuccessResponse("删除成功")
 
 
@@ -67,7 +67,7 @@ async def get_user(
     model = User
     options = [joinedload(model.roles), joinedload(model.depts)]
     schema = UserOut
-    return SuccessResponse(await UserDal(auth.db).get_data(data_id, v_options=options, v_schema=schema))
+    return SuccessResponse(await UserDal(auth.db).get_data(data_id, options=options, schema=schema))
 
 
 @app.post("/user/current/reset/password", summary="重置当前用户密码")

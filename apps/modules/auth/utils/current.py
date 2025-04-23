@@ -41,7 +41,7 @@ class OpenAuth(AuthValidation):
             telephone, password = self.validate_token(request, token)
             # 使用辅助函数获取UserDal实例
             user_dal = await get_user_dal(db)
-            user = await user_dal.get_data(telephone=telephone, password=password, v_return_none=True)
+            user = await user_dal.get_data(telephone=telephone, password=password, return_none=True)
             return await self.validate_user(request, user, db, is_all=True)
         except CustomException:
             return Auth(db=db)
@@ -68,7 +68,7 @@ class AllUserAuth(AuthValidation):
         telephone, password = self.validate_token(request, token)
         # 使用辅助函数获取UserDal实例
         user_dal = await get_user_dal(db)
-        user = await user_dal.get_data(telephone=telephone, password=password, v_return_none=True)
+        user = await user_dal.get_data(telephone=telephone, password=password, return_none=True)
         return await self.validate_user(request, user, db, is_all=True)
 
 
@@ -108,8 +108,8 @@ class FullAdminAuth(AuthValidation):
         user = await user_dal.get_data(
             telephone=telephone,
             password=password,
-            v_return_none=True,
-            v_options=options,
+            return_none=True,
+            options=options,
             is_staff=True
         )
         result = await self.validate_user(request, user, db, is_all=False)

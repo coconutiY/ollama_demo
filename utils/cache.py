@@ -33,12 +33,12 @@ class Cache:
         async_session = db_getter()
         session = await async_session.__anext__()
         model = SettingsTab
-        v_options = [joinedload(model.settings)]
+        options = [joinedload(model.settings)]
         sql = select(model).where(
             model.is_delete == false(),
             model.tab_name.in_(tab_names),
             model.disabled == false()
-            ).options(*[load for load in v_options])
+            ).options(*[load for load in options])
         queryset = await session.execute(sql)
         datas = queryset.scalars().unique().all()
         return self.__generate_values(datas)

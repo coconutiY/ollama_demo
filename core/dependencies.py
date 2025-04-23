@@ -19,8 +19,8 @@ class QueryParams:
         if params:
             self.page = params.page
             self.limit = params.limit
-            self.v_order = params.v_order
-            self.v_order_field = params.v_order_field
+            self.order = params.order
+            self.order_field = params.order_field
 
     def dict(self, exclude: list[str] = None) -> dict:
         result = copy.deepcopy(self.__dict__)
@@ -36,8 +36,8 @@ class QueryParams:
         params = self.dict(exclude=exclude)
         del params["page"]
         del params["limit"]
-        del params["v_order"]
-        del params["v_order_field"]
+        del params["order"]
+        del params["order_field"]
         return params
 
 
@@ -45,12 +45,12 @@ class Paging(QueryParams):
     """
     列表分页
     """
-    def __init__(self, page: int = 1, limit: int = 10, v_order_field: str = None, v_order: str = None):
+    def __init__(self, page: int = 1, limit: int = 10, order_field: str = None, order: str = None):
         super().__init__()
         self.page = page
         self.limit = limit
-        self.v_order = v_order
-        self.v_order_field = v_order_field
+        self.order = order
+        self.order_field = order_field
 
 
 class IdList:

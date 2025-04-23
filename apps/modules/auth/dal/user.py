@@ -56,9 +56,8 @@ class UserDal(DalBase):
         :return:
         """
         if not depts:
-            from apps.modules.auth.dal.__init__ import get_dept_dal
-            dept_dal = await get_dept_dal(self.db)
-            depts = await dept_dal.get_datas(limit=0, v_return_objs=True)
+            from apps.modules.auth.dal.dept import DeptDal
+            depts = await DeptDal.get_datas(limit=0, return_objs=True)
             result = []
             for i in user.depts:
                 result.append(i.id)
@@ -85,19 +84,19 @@ class UserDal(DalBase):
     async def create_data(
             self,
             data: UserIn,
-            v_options: list[_AbstractLoad] = None,
-            v_return_obj: bool = False,
-            v_schema: Any = None
+            options: list[_AbstractLoad] = None,
+            return_obj: bool = False,
+            schema: Any = None
     ) -> Any:
         """
         创建用户
         :param data:
-        :param v_options:
-        :param v_return_obj:
-        :param v_schema:
+        :param options:
+        :param return_obj:
+        :param schema:
         :return:
         """
-        unique = await self.get_data(telephone=data.telephone, v_return_none=True)
+        unique = await self.get_data(telephone=data.telephone, return_none=True)
         if unique:
             raise CustomException("手机号已存在！", code=status.HTTP_ERROR)
         password = data.telephone[5:12] if setting.DEFAULT_PASSWORD == "0" else setting.DEFAULT_PASSWORD
@@ -106,41 +105,41 @@ class UserDal(DalBase):
         obj = self.model(**data.model_dump(exclude={'role_ids', "dept_ids"}))
         if data.role_ids:
             from apps.modules.auth.dal.role import RoleDal
-            roles = await RoleDal.get_datas(limit=0, id=("in", data.role_ids), v_return_objs=True)
+            roles = await RoleDal.get_datas(limit=0, id=("in", data.role_ids), return_objs=True)
             for role in roles:
                 obj.roles.add(role)
         if data.dept_ids:
             from apps.modules.auth.dal.dept import DeptDal
-            depts = await DeptDal.get_datas(limit=0, id=("in", data.dept_ids), v_return_objs=True)
+            depts = await DeptDal.get_datas(limit=0, id=("in", data.dept_ids), return_objs=True)
             for dept in depts:
                 obj.depts.add(dept)
         await self.flush(obj)
-        return await self.out_dict(obj, v_options, v_return_obj, v_schema)
+        return await self.out_dict(obj, options, return_obj, schema)
 
     async def put_data(
             self,
             data_id: int,
             data: UserUpdate,
-            v_options: list[_AbstractLoad] = None,
-            v_return_obj: bool = False,
-            v_schema: Any = None
+            options: list[_AbstractLoad] = None,
+            return_obj: bool = False,
+            schema: Any = None
     ) -> Any:
         """
         更新用户信息
         :param data_id:
         :param data:
-        :param v_options:
-        :param v_return_obj:
-        :param v_schema:
+        :param options:
+        :param return_obj:
+        :param schema:
         :return:
         """
-        obj = await self.get_data(data_id, v_options=[joinedload(self.model.roles), joinedload(self.model.depts)])
+        obj = await self.get_data(data_id, options=[joinedload(self.model.roles), joinedload(self.model.depts)])
         data_dict = jsonable_encoder(data)
         for key, value in data_dict.items():
             if key == "role_ids":
                 if value:
                     from apps.modules.auth.dal.role import RoleDal
-                    roles = await RoleDal.get_datas(limit=0, id=("in", value), v_return_objs=True)
+                    roles = await RoleDal.get_datas(limit=0, id=("in", value), return_objs=True)
                     if obj.roles:
                         obj.roles.clear()
                     for role in roles:
@@ -149,7 +148,7 @@ class UserDal(DalBase):
             elif key == "dept_ids":
                 if value:
                     from apps.modules.auth.dal.dept import DeptDal
-                    depts = await DeptDal.get_datas(limit=0, id=("in", value), v_return_objs=True)
+                    depts = await DeptDal.get_datas(limit=0, id=("in", value), return_objs=True)
                     if obj.depts:
                         obj.depts.clear()
                     for dept in depts:
@@ -157,7 +156,7 @@ class UserDal(DalBase):
                 continue
             setattr(obj, key, value)
         await self.flush(obj)
-        return await self.out_dict(obj, None, v_return_obj, v_schema)
+        return await self.out_dict(obj, None, return_obj, schema)
 
     async def reset_current_password(self, user: User, data: ResetPwd) -> None:
         """
@@ -183,7 +182,7 @@ class UserDal(DalBase):
         :return:
         """
         if data.telephone != user.telephone:
-            unique = await self.get_data(telephone=data.telephone, v_return_none=True)
+            unique = await self.get_data(telephone=data.telephone, return_none=True)
             if unique:
                 raise CustomException("手机号已存在！", code=status.HTTP_ERROR)
             else:
@@ -203,8 +202,8 @@ class UserDal(DalBase):
         """
         datas = await self.get_datas(
             **params.dict(),
-            v_return_objs=True,
-            v_options=[joinedload(self.model.depts), joinedload(self.model.roles)]
+            return_objs=True,
+            options=[joinedload(self.model.depts), joinedload(self.model.roles)]
         )
         # 获取表头
         row = list(map(lambda i: i.get("label"), header))
@@ -258,7 +257,7 @@ class UserDal(DalBase):
         """
         # 角色选择项
         from apps.modules.auth.dal.role import RoleDal
-        role_options = await RoleDal(self.db).get_datas(limit=0, v_return_objs=True, disabled=False, is_admin=False)
+        role_options = await RoleDal(self.db).get_datas(limit=0, return_objs=True, disabled=False, is_admin=False)
         role_item = self.import_headers[4]
         assert isinstance(role_item, dict)
         role_item["options"] = [{"label": role.name, "value": role.id} for role in role_options]
@@ -316,7 +315,7 @@ class UserDal(DalBase):
         :param ids:
         :return:
         """
-        users = await self.get_datas(limit=0, id=("in", ids), v_return_objs=True)
+        users = await self.get_datas(limit=0, id=("in", ids), return_objs=True)
         result = []
         for user in users:
             # 重置密码
@@ -417,18 +416,18 @@ class UserDal(DalBase):
         await self.flush(user)
         return True
 
-    async def delete_datas(self, ids: list[int], v_soft: bool = False, **kwargs) -> None:
+    async def delete_datas(self, ids: list[int], soft: bool = False, **kwargs) -> None:
         """
         删除多个用户，软删除
         删除后清空所关联的角色
         :param ids: 数据集
-        :param v_soft: 是否执行软删除
+        :param soft: 是否执行软删除
         :param kwargs: 其他更新字段
         """
         options = [joinedload(self.model.roles)]
-        objs = await self.get_datas(limit=0, id=("in", ids), v_options=options, v_return_objs=True)
+        objs = await self.get_datas(limit=0, id=("in", ids), options=options, return_objs=True)
         for obj in objs:
             if obj.roles:
                 obj.roles.clear()
-        return await super(UserDal, self).delete_datas(ids, v_soft, **kwargs)
+        return await super(UserDal, self).delete_datas(ids, soft, **kwargs)
 

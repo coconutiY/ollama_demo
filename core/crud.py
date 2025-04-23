@@ -58,7 +58,7 @@ class DalBase:
         :param where: 当前表查询条件，原始表达式
         :param order: 排序，默认正序，为 desc 是倒叙
         :param order_field: 排序字段
-        :param v_return_none: 是否返回空 None，否认 抛出异常，默认抛出异常
+        :param return_none: 是否返回空 None，否认 抛出异常，默认抛出异常
         :param schema: 指定使用的序列化对象
         :param expire_all: 使当前会话（Session）中所有已加载的对象过期，确保您获取的是数据库中的最新数据，但可能会有性能损耗，博客：https://blog.csdn.net/k_genius/article/details/135490378。
         :param kwargs: 查询参数
@@ -155,7 +155,7 @@ class DalBase:
             where=where,
             order=order,
             order_field=order_field,
-            v_return_sql=True,
+            return_sql=True,
             **kwargs
         )
 
@@ -216,7 +216,7 @@ class DalBase:
             join=join,
             outer_join=outer_join,
             where=where,
-            v_return_sql=True,
+            return_sql=True,
             **kwargs
         )
         queryset = await self.db.execute(sql)
@@ -226,7 +226,7 @@ class DalBase:
             self,
             data,
             options: list[_AbstractLoad] = None,
-            v_return_obj: bool = False,
+            return_obj: bool = False,
             schema: Any = None
     ) -> Any:
         """
@@ -234,14 +234,14 @@ class DalBase:
         :param data: 创建数据
         :param options: 指示应使用select在预加载中加载给定的属性。
         :param schema: ，指定使用的序列化对象
-        :param v_return_obj: ，是否返回对象
+        :param return_obj: ，是否返回对象
         """
         if isinstance(data, dict):
             obj = self.model(**data)
         else:
             obj = self.model(**data.model_dump())
         await self.flush(obj)
-        return await self.out_dict(obj, options, v_return_obj, schema)
+        return await self.out_dict(obj, options, return_obj, schema)
 
     async def create_datas(self, datas: list[dict]) -> None:
         """
@@ -258,7 +258,7 @@ class DalBase:
             data_id: int,
             data: Any,
             options: list[_AbstractLoad] = None,
-            v_return_obj: bool = False,
+            return_obj: bool = False,
             schema: Any = None
     ) -> Any:
         """
@@ -266,7 +266,7 @@ class DalBase:
         :param data_id: 修改行数据的 ID
         :param data: 数据内容
         :param options: 指示应使用select在预加载中加载给定的属性。
-        :param v_return_obj: ，是否返回对象
+        :param return_obj: ，是否返回对象
         :param schema: ，指定使用的序列化对象
         """
         obj = await self.get_data(data_id, options=options)
@@ -274,16 +274,16 @@ class DalBase:
         for key, value in obj_dict.items():
             setattr(obj, key, value)
         await self.flush(obj)
-        return await self.out_dict(obj, None, v_return_obj, schema)
+        return await self.out_dict(obj, None, return_obj, schema)
 
-    async def delete_datas(self, ids: list[int], v_soft: bool = False, **kwargs) -> None:
+    async def delete_datas(self, ids: list[int], soft: bool = False, **kwargs) -> None:
         """
         删除多条数据
         :param ids: 数据集
-        :param v_soft: 是否执行软删除
+        :param soft: 是否执行软删除
         :param kwargs: 其他更新字段
         """
-        if v_soft:
+        if soft:
             await self.db.execute(
                 update(self.model).where(self.model.id.in_(ids)).values(
                     delete_datetime=datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
@@ -313,20 +313,20 @@ class DalBase:
             self,
             obj: Any,
             options: list[_AbstractLoad] = None,
-            v_return_obj: bool = False,
+            return_obj: bool = False,
             schema: Any = None
     ) -> Any:
         """
         序列化
         :param obj:
         :param options: 指示应使用select在预加载中加载给定的属性。
-        :param v_return_obj: ，是否返回对象
+        :param return_obj: ，是否返回对象
         :param schema: ，指定使用的序列化对象
         :return:
         """
         if options:
             obj = await self.get_data(obj.id, options=options)
-        if v_return_obj:
+        if return_obj:
             return obj
         if schema:
             return schema.model_validate(obj).model_dump()
@@ -342,7 +342,7 @@ class DalBase:
             where: list[BinaryExpression] = None,
             order: str = None,
             order_field: str = None,
-            v_return_sql: bool = False,
+            return_sql: bool = False,
             **kwargs
     ) -> Union[ScalarResult, SelectType]:
         """
@@ -355,7 +355,7 @@ class DalBase:
         :param where: 当前表查询条件，原始表达式
         :param order: 排序，默认正序，为 desc 是倒叙
         :param order_field: 排序字段
-        :param v_return_sql: 是否直接返回 sql
+        :param return_sql: 是否直接返回 sql
         :return: 返回过滤后的总数居 或 sql
         """
         if not isinstance(start_sql, SelectType):
@@ -381,7 +381,7 @@ class DalBase:
         elif order in self.ORDER_FIELD:
             sql = sql.order_by(self.model.id.desc())
 
-        if v_return_sql:
+        if return_sql:
             return sql
 
         queryset = await self.db.scalars(sql)

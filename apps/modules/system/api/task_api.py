@@ -63,7 +63,7 @@ async def get_task(
         db: AsyncIOMotorDatabase = Depends(mongo_getter),
         auth: Auth = Depends(AllUserAuth())
 ):
-    return SuccessResponse(await TaskDal(db).get_task(_id, v_schema=TaskSimpleOut))
+    return SuccessResponse(await TaskDal(db).get_task(_id, schema=TaskSimpleOut))
 
 
 @app.post("/task", summary="执行一次定时任务")

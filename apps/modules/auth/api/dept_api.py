@@ -41,7 +41,7 @@ async def create_dept(data: Dept, auth: Auth = Depends(FullAdminAuth())):
 
 @app.delete("/depts", summary="批量删除部门", description="硬删除, 如果存在用户关联则无法删除")
 async def delete_depts(ids: IdList = Depends(), auth: Auth = Depends(FullAdminAuth())):
-    await DeptDal(auth.db).delete_datas(ids.ids, v_soft=False)
+    await DeptDal(auth.db).delete_datas(ids.ids, soft=False)
     return SuccessResponse("删除成功")
 
 

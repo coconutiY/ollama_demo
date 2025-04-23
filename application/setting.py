@@ -15,10 +15,10 @@ DEMO_WHITE_LIST_PATH = [
     "/auth/login",
     "/auth/token/refresh",
     "/auth/wx/login",
-    "/vadmin/system/dict/types/details",
-    "/vadmin/system/settings/tabs",
-    "/vadmin/resource/images",
-    "/vadmin/auth/user/export/query/list/to/excel"
+    "/system/dict/types/details",
+    "/system/settings/tabs",
+    "/resource/images",
+    "/auth/user/export/query/list/to/excel"
 ]
 # 演示功能黑名单（触发异常 status_code=403），黑名单优先级更高
 DEMO_BLACK_LIST_PATH = [
@@ -42,7 +42,7 @@ OLLAMA_API_URL_LOCAL = "http://localhost:11434/v1/completions"  # Ollama 默认�
 只适用于简单的接口
 如果是与认证关联性比较强的接口，则无法使用
 """
-OAUTH_ENABLE = False
+OAUTH_ENABLE = True
 """
 配置 OAuth2 密码流认证方式
 官方文档：https://fastapi.tiangolo.com/zh/tutorial/security/first-steps/#fastapi-oauth2passwordbearer

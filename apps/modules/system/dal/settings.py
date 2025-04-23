@@ -25,7 +25,7 @@ class SettingsDal(DalBase):
         """
         获取系统配置标签下的信息
         """
-        datas = await self.get_datas(limit=0, tab_id=tab_id, v_return_objs=True)
+        datas = await self.get_datas(limit=0, tab_id=tab_id, return_objs=True)
         result = {}
         for data in datas:
             if not data.disabled:
@@ -68,7 +68,7 @@ class SettingsDal(DalBase):
         获取系统基本信息
         """
         ignore_configs = ["wx_server_app_id", "wx_server_app_secret"]
-        datas = await self.get_datas(limit=0, tab_id=("in", ["1", "9"]), disabled=False, v_return_objs=True)
+        datas = await self.get_datas(limit=0, tab_id=("in", ["1", "9"]), disabled=False, return_objs=True)
         result = {}
         for config in datas:
             if config.config_key not in ignore_configs:

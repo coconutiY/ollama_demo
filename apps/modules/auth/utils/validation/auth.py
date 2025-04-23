@@ -6,7 +6,7 @@
 
 from fastapi import Request
 import jwt
-from typing import TYPE_CHECKING, List, Dict, Any, Set, Tuple, Optional
+from typing import TYPE_CHECKING, List, Set, Tuple, Optional
 from pydantic import BaseModel
 from application import setting
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -74,9 +74,6 @@ class AuthValidation:
                 )
             # 计算当前时间 + 缓冲时间是否大于等于 JWT 过期时间
             buffer_time = (datetime.now() + timedelta(minutes=setting.ACCESS_TOKEN_CACHE_MINUTES)).timestamp()
-            # print("过期时间", exp, datetime.fromtimestamp(exp))
-            # print("当前时间", buffer_time, datetime.fromtimestamp(buffer_time))
-            # print("剩余时间", exp - buffer_time)
             if buffer_time >= exp:
                 request.scope["if-refresh"] = 1
             else:
@@ -148,7 +145,14 @@ class AuthValidation:
         """
         if user.is_admin():
             return 4, ["*"]
-        data_range = max([i.data_range for i in user.roles])
+        
+        # 检查用户角色是否为空
+        if not user.roles:
+            # 如果用户没有角色，默认设置为最低权限级别
+            data_range = 0
+        else:
+            data_range = max([i.data_range for i in user.roles])
+            
         dept_ids = set()
         if data_range == 0:
             pass

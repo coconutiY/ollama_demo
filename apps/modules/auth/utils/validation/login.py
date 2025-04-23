@@ -63,7 +63,7 @@ class LoginValidation:
         if data.platform not in ["0", "1"] or data.method not in ["0", "1"]:
             self.result.msg = "无效参数"
             return self.result
-        user = await UserDal(db).get_data(telephone=data.telephone, v_return_none=True)
+        user = await UserDal(db).get_data(telephone=data.telephone, return_none=True)
         if not user:
             self.result.msg = "该手机号不存在！"
             return self.result
@@ -117,13 +117,13 @@ class LoginValidation:
         if user_id:
             # 管理员重置，密码是明文，需要加密
             from apps.modules.auth.models import User
-            user = await user_dal.get_data(id=user_id, is_active=True, v_return_none=True)
+            user = await user_dal.get_data(id=user_id, is_active=True, return_none=True)
             if not user:
                 return None
             User.validate_password(form.password, user.password)
         else:
             # 普通登录
-            user = await user_dal.get_data(telephone=telephone, v_return_none=True)
+            user = await user_dal.get_data(telephone=telephone, return_none=True)
             if not user:
                 return None
             # 验证密码是否正确
@@ -152,7 +152,7 @@ class LoginValidation:
         openid = await wx.parsing_openid(form.code)
         if not openid:
             raise ValueError("无法获取微信授权信息！")
-        user = await user_dal.get_data(is_active=True, wx_public_openid=openid, v_return_none=True)
+        user = await user_dal.get_data(is_active=True, wx_public_openid=openid, return_none=True)
         if not user:
             return None
         # 获取用户登录信息

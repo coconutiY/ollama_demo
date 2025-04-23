@@ -23,8 +23,8 @@ class DictTypeDal(DalBase):
         options = [joinedload(self.model.details)]
         objs = await DictTypeDal(self.db).get_datas(
             limit=0,
-            v_return_objs=True,
-            v_options=options,
+            return_objs=True,
+            options=options,
             dict_type=("in", dict_types)
         )
         for obj in objs:
