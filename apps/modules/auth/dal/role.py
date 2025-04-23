@@ -6,7 +6,6 @@ from sqlalchemy.orm.strategy_options import _AbstractLoad, joinedload
 from sqlalchemy import select
 from apps.modules.auth.dal.dept import DeptDal
 from apps.modules.auth.dal.menu import MenuDal
-from apps.modules.auth.dal.user import UserDal
 from apps.modules.auth.models import Role
 from apps.modules.auth.schemas import RoleSimpleOut, RoleIn, RoleOptionsOut
 from core.crud import DalBase
@@ -109,7 +108,10 @@ class RoleDal(DalBase):
         :param v_soft: 是否执行软删除
         :param kwargs: 其他更新字段
         """
-        user_count = await UserDal(self.db).get_count(v_join=[["roles"]], v_where=[Role.id.in_(ids)])
+        from apps.modules.auth.dal.__init__ import get_user_dal
+        user_dal = await get_user_dal(self.db)
+        
+        user_count = await user_dal.get_count(v_join=[["roles"]], v_where=[Role.id.in_(ids)])
         if user_count > 0:
             raise CustomException("无法删除存在用户关联的角色", code=400)
         return await super(RoleDal, self).delete_datas(ids, v_soft, **kwargs)

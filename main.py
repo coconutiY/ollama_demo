@@ -30,8 +30,9 @@ def create_app():
         description="本项目基于Fastapi",
         version=setting.VERSION,
         lifespan=lifespan,
-        docs_url=None,
-        redoc_url=None
+        docs_url='/docs',
+        redoc_url='/redoc',
+        openapi_version="3.0.2"
     )
     import_modules(setting.MIDDLEWARES, "中间件", app=app)
     # 全局异常捕捉处理
@@ -45,7 +46,7 @@ def create_app():
             allow_methods=setting.ALLOW_METHODS,
             allow_headers=setting.ALLOW_HEADERS
         )
-    # 挂在静态目录
+    # 挂载静态目录
     if setting.STATIC_ENABLE:
         app.mount(setting.STATIC_URL, app=StaticFiles(directory=setting.STATIC_ROOT))
     # 引入应用中的路由
@@ -67,7 +68,7 @@ def run(
     factory: 在使用 uvicorn.run() 启动 ASGI 应用程序时，可以通过设置 factory 参数来指定应用程序工厂。
     应用程序工厂是一个返回 ASGI 应用程序实例的可调用对象，它可以在启动时动态创建应用程序实例。
     """
-    uvicorn.run(app='main:create_app', host=host, port=port, lifespan="on", factory=True)
+    uvicorn.run(app='main:create_app', host=host, port=port, lifespan="on", factory=True, reload = True)
 
 
 @shell_app.command()
@@ -114,4 +115,5 @@ def init_app(path: str):
 
 
 if __name__ == '__main__':
-    shell_app()
+    # shell_app()
+    uvicorn.run(app='main:create_app', host='0.0.0.0', port=9000, lifespan="on", factory=True, reload=True)

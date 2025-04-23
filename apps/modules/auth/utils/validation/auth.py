@@ -6,6 +6,7 @@
 
 from fastapi import Request
 import jwt
+from typing import TYPE_CHECKING, List, Dict, Any, Set, Tuple, Optional
 from pydantic import BaseModel
 from application import setting
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -13,14 +14,22 @@ from apps.modules.auth.models import User
 from core.exception import CustomException
 from utils import status
 from datetime import timedelta, datetime
-from apps.modules.auth.dal import UserDal
+# 导入中间模块而不是直接导入UserDal
+from apps.modules.auth.utils.auth_deps import get_recursion_dept_ids
+
+# 条件导入，仅在类型检查时导入
+if TYPE_CHECKING:
+    from apps.modules.auth.dal import UserDal
+else:
+    # 避免实际运行时导入
+    pass
 
 
 class Auth(BaseModel):
     user: User = None
     db: AsyncSession
-    data_range: int | None = None
-    dept_ids: list | None = []
+    data_range: Optional[int] = None
+    dept_ids: Optional[List] = []
 
     class Config:
         # 接收任意类型
@@ -41,7 +50,7 @@ class AuthValidation:
     # status_code = 403 时，表示强制要求重新登录，因无系统权限，而进入到系统访问等问题导致
 
     @classmethod
-    def validate_token(cls, request: Request, token: str | None) -> tuple[str, bool]:
+    def validate_token(cls, request: Request, token: Optional[str]) -> Tuple[str, bool]:
         """
         验证用户 token
         """
@@ -109,7 +118,7 @@ class AuthValidation:
         return Auth(user=user, db=db, data_range=data_range, dept_ids=dept_ids)
 
     @classmethod
-    def get_user_permissions(cls, user: User) -> set:
+    def get_user_permissions(cls, user: User) -> Set:
         """
         获取员工用户所有权限列表
         :param user: 用户实例
@@ -125,7 +134,7 @@ class AuthValidation:
         return permissions
 
     @classmethod
-    async def get_user_data_range(cls, user: User, db: AsyncSession) -> tuple:
+    async def get_user_data_range(cls, user: User, db: AsyncSession) -> Tuple:
         """
         获取用户数据范围
         0 仅本人数据权限  create_user_id 查询
@@ -147,8 +156,8 @@ class AuthValidation:
             for dept in user.depts:
                 dept_ids.add(dept.id)
         elif data_range == 2:
-            # 递归获取部门列表
-            dept_ids = await UserDal(db).recursion_get_dept_ids(user)
+            # 递归获取部门列表，使用中间模块函数
+            dept_ids = await get_recursion_dept_ids(user, db)
         elif data_range == 3:
             for role_obj in user.roles:
                 for dept in role_obj.depts:

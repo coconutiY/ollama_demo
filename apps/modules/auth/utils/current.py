@@ -7,7 +7,6 @@
 from typing import Annotated
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import joinedload
-from apps.modules.auth.crud import UserDal
 from apps.modules.auth.models import User, Role
 from core.exception import CustomException
 from utils import status
@@ -16,6 +15,8 @@ from fastapi import Request, Depends
 from application import setting
 from core.database import db_getter
 from .validation.auth import Auth
+# 导入中间模块来获取UserDal
+from apps.modules.auth.utils.auth_deps import get_user_dal
 
 
 class OpenAuth(AuthValidation):
@@ -38,7 +39,9 @@ class OpenAuth(AuthValidation):
             return Auth(db=db)
         try:
             telephone, password = self.validate_token(request, token)
-            user = await UserDal(db).get_data(telephone=telephone, password=password, v_return_none=True)
+            # 使用辅助函数获取UserDal实例
+            user_dal = await get_user_dal(db)
+            user = await user_dal.get_data(telephone=telephone, password=password, v_return_none=True)
             return await self.validate_user(request, user, db, is_all=True)
         except CustomException:
             return Auth(db=db)
@@ -63,7 +66,9 @@ class AllUserAuth(AuthValidation):
         if not setting.OAUTH_ENABLE:
             return Auth(db=db)
         telephone, password = self.validate_token(request, token)
-        user = await UserDal(db).get_data(telephone=telephone, password=password, v_return_none=True)
+        # 使用辅助函数获取UserDal实例
+        user_dal = await get_user_dal(db)
+        user = await user_dal.get_data(telephone=telephone, password=password, v_return_none=True)
         return await self.validate_user(request, user, db, is_all=True)
 
 
@@ -98,7 +103,9 @@ class FullAdminAuth(AuthValidation):
             joinedload(User.roles).subqueryload(Role.depts),
             joinedload(User.depts)
         ]
-        user = await UserDal(db).get_data(
+        # 使用辅助函数获取UserDal实例
+        user_dal = await get_user_dal(db)
+        user = await user_dal.get_data(
             telephone=telephone,
             password=password,
             v_return_none=True,

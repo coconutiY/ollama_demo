@@ -2,8 +2,8 @@ import os
 
 from fastapi.security import OAuth2PasswordBearer
 
-
-VERSION = 1.0
+# 字符串格式
+VERSION = "1.0"
 # 是否为debug模式
 DEBUG = True
 

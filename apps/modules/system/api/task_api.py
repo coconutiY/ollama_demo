@@ -2,7 +2,7 @@
  定时任务接口
 """
 
-from aioredis import Redis
+from redis.asyncio import Redis
 from fastapi import Depends
 from motor.motor_asyncio import AsyncIOMotorDatabase
 

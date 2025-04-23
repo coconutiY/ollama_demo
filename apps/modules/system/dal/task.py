@@ -1,7 +1,7 @@
 import json
 from typing import Any
 
-from aioredis import Redis
+from redis.asyncio import Redis
 from fastapi.encoders import jsonable_encoder
 from motor.motor_asyncio import AsyncIOMotorDatabase
 

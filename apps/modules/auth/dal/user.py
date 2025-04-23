@@ -1,15 +1,15 @@
 from typing import Any
 
-from aioredis import Redis
+from redis.asyncio import Redis
 from fastapi.encoders import jsonable_encoder
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm.strategy_options import _AbstractLoad, joinedload
 
 from fastapi import UploadFile
 from application import setting
-from apps.modules.auth.dal import DeptDal
-from apps.modules.auth.dal import RoleDal
+from apps.modules.auth.dal.role import RoleDal
 from apps.modules.auth.params import UserParams
+from apps.modules.system.dal import DictTypeDal
 from core.crud import DalBase
 from core.exception import CustomException
 from core.validator import vali_telephone
@@ -57,7 +57,9 @@ class UserDal(DalBase):
         :return:
         """
         if not depts:
-            depts = await DeptDal(self.db).get_datas(limit=0, v_return_objs=True)
+            from apps.modules.auth.dal.__init__ import get_dept_dal
+            dept_dal = await get_dept_dal(self.db)
+            depts = await dept_dal.get_datas(limit=0, v_return_objs=True)
             result = []
             for i in user.depts:
                 result.append(i.id)
@@ -104,11 +106,15 @@ class UserDal(DalBase):
         data.avatar = data.avatar if data.avatar else setting.DEFAULT_AVATAR
         obj = self.model(**data.model_dump(exclude={'role_ids', "dept_ids"}))
         if data.role_ids:
-            roles = await RoleDal(self.db).get_datas(limit=0, id=("in", data.role_ids), v_return_objs=True)
+            from apps.modules.auth.dal.__init__ import get_role_dal
+            role_dal = await get_role_dal(self.db)
+            roles = await role_dal.get_datas(limit=0, id=("in", data.role_ids), v_return_objs=True)
             for role in roles:
                 obj.roles.add(role)
         if data.dept_ids:
-            depts = await DeptDal(self.db).get_datas(limit=0, id=("in", data.dept_ids), v_return_objs=True)
+            from apps.modules.auth.dal.__init__ import get_dept_dal
+            dept_dal = await get_dept_dal(self.db)
+            depts = await dept_dal.get_datas(limit=0, id=("in", data.dept_ids), v_return_objs=True)
             for dept in depts:
                 obj.depts.add(dept)
         await self.flush(obj)
@@ -136,7 +142,9 @@ class UserDal(DalBase):
         for key, value in data_dict.items():
             if key == "role_ids":
                 if value:
-                    roles = await RoleDal(self.db).get_datas(limit=0, id=("in", value), v_return_objs=True)
+                    from apps.modules.auth.dal.__init__ import get_role_dal
+                    role_dal = await get_role_dal(self.db)
+                    roles = await role_dal.get_datas(limit=0, id=("in", value), v_return_objs=True)
                     if obj.roles:
                         obj.roles.clear()
                     for role in roles:
@@ -144,7 +152,9 @@ class UserDal(DalBase):
                 continue
             elif key == "dept_ids":
                 if value:
-                    depts = await DeptDal(self.db).get_datas(limit=0, id=("in", value), v_return_objs=True)
+                    from apps.modules.auth.dal.__init__ import get_dept_dal
+                    dept_dal = await get_dept_dal(self.db)
+                    depts = await dept_dal.get_datas(limit=0, id=("in", value), v_return_objs=True)
                     if obj.depts:
                         obj.depts.clear()
                     for dept in depts:
@@ -240,7 +250,7 @@ class UserDal(DalBase):
         options = {}
         # 性别选择项
         if include is None or 'gender' in include:
-            gender_objs = await vadmin_system_crud.DictTypeDal(self.db).get_dicts_details(["sys_vadmin_gender"])
+            gender_objs = await DictTypeDal(self.db).get_dicts_details(["sys_vadmin_gender"])
             sys_vadmin_gender = gender_objs.get("sys_vadmin_gender", [])
             gender_options = [{"label": i["label"], "value": i["value"]} for i in sys_vadmin_gender]
             options["gender_options"] = gender_options
@@ -258,7 +268,7 @@ class UserDal(DalBase):
         role_item["options"] = [{"label": role.name, "value": role.id} for role in role_options]
 
         # 性别选择项
-        gender_options = await vadmin_system_crud.DictTypeDal(self.db).get_dicts_details(["sys_vadmin_gender"])
+        gender_options = await DictTypeDal(self.db).get_dicts_details(["sys_vadmin_gender"])
         gender_item = self.import_headers[3]
         assert isinstance(gender_item, dict)
         sys_vadmin_gender = gender_options.get("sys_vadmin_gender")

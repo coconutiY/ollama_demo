@@ -33,7 +33,7 @@ class DictDetails(BaseModel):
     order: Mapped[int] = mapped_column(Integer, comment="字典排序")
     dict_type_id: Mapped[int] = mapped_column(
         Integer,
-        ForeignKey("vadmin_system_dict_type.id", ondelete='CASCADE'),
+        ForeignKey("system_dict_type.id", ondelete='CASCADE'),
         comment="关联字典类型"
     )
     dict_type: Mapped[DictType] = relationship(foreign_keys=dict_type_id, back_populates="details")

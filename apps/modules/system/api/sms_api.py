@@ -2,7 +2,7 @@
  短信接口
 """
 
-from aioredis import Redis
+from redis.asyncio import Redis
 from fastapi import Depends
 
 from apps.modules.system.api import system_app as app

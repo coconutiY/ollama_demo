@@ -1,6 +1,5 @@
 # -*- coding: utf-8 -*-
 # @version        : 1.0
-# @File           : views.py
 # @IDE            : PyCharm
 # @desc           : 安全认证视图
 
@@ -17,12 +16,14 @@ JWT 表示 「JSON Web Tokens」。https://jwt.io/
 PassLib 是一个用于处理哈希密码的很棒的 Python 包。它支持许多安全哈希算法以及配合算法使用的实用程序。
 推荐的算法是 「Bcrypt」：pip install passlib[bcrypt]
 """
-from apps.modules.auth.api import auth_app as app
 from datetime import timedelta
 from redis.asyncio import Redis
-from fastapi import Depends, Request, Body
+from fastapi import Depends, Request, Body, APIRouter
 from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.ext.asyncio import AsyncSession
+
+from apps.modules.auth.dal.menu import MenuDal
+from apps.modules.auth.dal.user import UserDal
 from core.database import db_getter, redis_getter
 from core.exception import CustomException
 from utils import status
@@ -31,14 +32,13 @@ from application import setting
 from apps.modules.auth.utils.login_manage import LoginManage
 from apps.modules.auth.utils.validation import LoginForm, WXLoginForm
 from apps.modules.record.models import LoginRecord
-from apps.modules.auth.dal import MenuDal, UserDal
 from apps.modules.auth.models import User
 from apps.modules.auth.utils.current import FullAdminAuth
 from apps.modules.auth.utils.validation.auth import Auth
 from utils.wx.oauth import WXOAuth
 import jwt
 
-
+app =  APIRouter()
 
 @app.post("/api/login", summary="API 手机号密码登录", description="Swagger API 文档登录认证")
 async def api_login_for_access_token(
