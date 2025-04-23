@@ -3,12 +3,11 @@
 """
 
 from redis.asyncio import Redis
-from fastapi import Depends
+from fastapi import Depends, APIRouter
 from motor.motor_asyncio import AsyncIOMotorDatabase
 
 from apps.modules.auth.utils.current import AllUserAuth
 from apps.modules.auth.utils.validation import Auth
-from apps.modules.system.api import system_app as app
 from apps.modules.system.dal import TaskDal, TaskGroupDal, TaskRecordDal
 from apps.modules.system.params import TaskParams
 from apps.modules.system.params.task import TaskRecordParams
@@ -16,6 +15,7 @@ from apps.modules.system.schemas import Task, TaskSimpleOut
 from core.database import mongo_getter, redis_getter
 from utils.response import SuccessResponse
 
+app = APIRouter()
 
 @app.get("/tasks", summary="获取定时任务列表")
 async def get_tasks(

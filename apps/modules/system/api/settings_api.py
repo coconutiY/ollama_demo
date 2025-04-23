@@ -2,17 +2,17 @@
  系统配置
 """
 
-from fastapi import Body, Depends
+from fastapi import Body, Depends, APIRouter
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from apps.modules.auth.utils.current import FullAdminAuth, OpenAuth
 from apps.modules.auth.utils.validation import Auth
-from apps.modules.system.api import system_app as app
 from apps.modules.system.dal import SettingsTabDal, SettingsDal
 from core.database import db_getter
 from utils.response import SuccessResponse
 from fastapi import Request
 
+app = APIRouter()
 
 @app.post("/settings/tabs", summary="获取系统配置标签列表")
 async def get_settings_tabs(classifys: list[str] = Body(...), auth: Auth = Depends(FullAdminAuth())):

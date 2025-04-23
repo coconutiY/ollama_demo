@@ -1,14 +1,15 @@
 """
  文件上传接口
 """
-from fastapi import UploadFile, Form
+from fastapi import UploadFile, Form, APIRouter
 
 from application.setting import ALIYUN_OSS
-from apps.modules.system.api import system_app as app
 from utils.file.aliyun_oss import AliyunOSS, BucketConf
 from utils.file.file_manage import FileManage
 from utils.response import SuccessResponse
 
+
+app = APIRouter()
 
 @app.post("/upload/image/to/oss", summary="上传图片到阿里云OSS")
 async def upload_image_to_oss(file: UploadFile, path: str = Form(...)):

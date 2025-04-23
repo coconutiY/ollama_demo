@@ -1,14 +1,14 @@
-from fastapi import Depends
+from fastapi import Depends, APIRouter
 from motor.motor_asyncio import AsyncIOMotorDatabase
 
 from apps.modules.auth.utils.current import AllUserAuth
 from apps.modules.auth.utils.validation import Auth
-from apps.modules.record.api import record_app as  app
 from apps.modules.record.dal import LoginRecordDal, OperationRecordDal, SMSSendRecordDal
 from apps.modules.record.params import LoginParams, OperationParams, SMSParams
 from core.database import mongo_getter
 from utils.response import SuccessResponse
 
+app = APIRouter()
 
 ###########################################################
 #    日志管理

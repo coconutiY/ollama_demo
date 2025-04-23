@@ -2,17 +2,17 @@
 字典管理接口
 """
 
-from fastapi import Depends, Body
+from fastapi import Depends, Body, APIRouter
 
 from apps.modules.auth.utils.current import AllUserAuth
 from apps.modules.auth.utils.validation import Auth
-from apps.modules.system.api import system_app as app
 from apps.modules.system.dal import DictTypeDal, DictDetailsDal
 from apps.modules.system.params import DictTypeParams, DictDetailParams
 from apps.modules.system.schemas import DictType, DictTypeSimpleOut, DictDetails, DictDetailsSimpleOut
 from core.dependencies import IdList
 from utils.response import SuccessResponse
 
+app = APIRouter()
 
 @app.get("/dict/types", summary="获取字典类型列表")
 async def get_dict_types(p: DictTypeParams = Depends(), auth: Auth = Depends(AllUserAuth())):

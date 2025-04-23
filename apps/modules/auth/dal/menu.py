@@ -2,7 +2,6 @@ from sqlalchemy import select, false
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import joinedload
 
-from apps.modules.auth.dal.user import UserDal
 from apps.modules.auth.models import Menu, User, Role
 from apps.modules.auth.schemas import MenuSimpleOut, Meta, RouterOut, MenuTreeListOut
 from core.crud import DalBase
@@ -61,6 +60,7 @@ class MenuDal(DalBase):
             datas = list(queryset.all())
         else:
             options = [joinedload(User.roles).subqueryload(Role.menus)]
+            from apps.modules.auth.dal.user import UserDal
             user = await UserDal(self.db).get_data(user.id, v_options=options)
             datas = set()
             for role in user.roles:
@@ -154,8 +154,8 @@ class MenuDal(DalBase):
         :return:
         """
         # 使用依赖注入模块获取RoleDal实例
-        from apps.modules.auth.dal.__init__ import get_role_dal
-        role_dal = await get_role_dal(self.db)
+        from apps.modules.auth.dal.role import RoleDal
+        role_dal = RoleDal(self.db)
         
         count = await role_dal.get_count(v_join=[["menus"]], v_where=[self.model.id.in_(ids)])
         if count > 0:

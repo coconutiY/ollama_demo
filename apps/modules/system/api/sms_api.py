@@ -3,16 +3,16 @@
 """
 
 from redis.asyncio import Redis
-from fastapi import Depends
+from fastapi import Depends, APIRouter
 
-from apps.modules.system.api import system_app as app
-from apps.modules.auth.dal import UserDal
+from apps.modules.auth.dal.user import UserDal
 from apps.modules.auth.utils.current import OpenAuth
 from apps.modules.auth.utils.validation import Auth
 from core.database import redis_getter
 from utils.response import ErrorResponse, SuccessResponse
 from utils.sms.code import CodeSMS
 
+app = APIRouter()
 
 @app.post("/sms/send", summary="发送短信验证码（阿里云服务）")
 async def sms_send(telephone: str, rd: Redis = Depends(redis_getter), auth: Auth = Depends(OpenAuth())):

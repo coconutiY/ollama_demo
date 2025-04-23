@@ -1,6 +1,5 @@
 from fastapi import Depends, APIRouter
 
-from apps.modules.auth.dal import get_dept_dal
 from apps.modules.auth.dal.dept import DeptDal
 from apps.modules.auth.params import DeptParams
 from apps.modules.auth.schemas import Dept
@@ -11,7 +10,6 @@ from utils.response import SuccessResponse
 
 app =  APIRouter()
 
-DeptDal = get_dept_dal()
 
 ###########################################################
 #    部门管理

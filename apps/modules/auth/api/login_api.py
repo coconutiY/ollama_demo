@@ -64,7 +64,7 @@ async def api_login_for_access_token(
     return resp
 
 
-@app.post("/login", summary="手机号密码登录", description="员工登录通道，限制最多输错次数，达到最大值后将is_active=False")
+@app.post("", summary="手机号密码登录", description="员工登录通道，限制最多输错次数，达到最大值后将is_active=False")
 async def login_for_access_token(
     request: Request,
     data: LoginForm,

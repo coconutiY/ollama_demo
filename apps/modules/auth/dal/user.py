@@ -7,7 +7,6 @@ from sqlalchemy.orm.strategy_options import _AbstractLoad, joinedload
 
 from fastapi import UploadFile
 from application import setting
-from apps.modules.auth.dal.role import RoleDal
 from apps.modules.auth.params import UserParams
 from apps.modules.system.dal import DictTypeDal
 from core.crud import DalBase
@@ -106,15 +105,13 @@ class UserDal(DalBase):
         data.avatar = data.avatar if data.avatar else setting.DEFAULT_AVATAR
         obj = self.model(**data.model_dump(exclude={'role_ids', "dept_ids"}))
         if data.role_ids:
-            from apps.modules.auth.dal.__init__ import get_role_dal
-            role_dal = await get_role_dal(self.db)
-            roles = await role_dal.get_datas(limit=0, id=("in", data.role_ids), v_return_objs=True)
+            from apps.modules.auth.dal.role import RoleDal
+            roles = await RoleDal.get_datas(limit=0, id=("in", data.role_ids), v_return_objs=True)
             for role in roles:
                 obj.roles.add(role)
         if data.dept_ids:
-            from apps.modules.auth.dal.__init__ import get_dept_dal
-            dept_dal = await get_dept_dal(self.db)
-            depts = await dept_dal.get_datas(limit=0, id=("in", data.dept_ids), v_return_objs=True)
+            from apps.modules.auth.dal.dept import DeptDal
+            depts = await DeptDal.get_datas(limit=0, id=("in", data.dept_ids), v_return_objs=True)
             for dept in depts:
                 obj.depts.add(dept)
         await self.flush(obj)
@@ -142,9 +139,8 @@ class UserDal(DalBase):
         for key, value in data_dict.items():
             if key == "role_ids":
                 if value:
-                    from apps.modules.auth.dal.__init__ import get_role_dal
-                    role_dal = await get_role_dal(self.db)
-                    roles = await role_dal.get_datas(limit=0, id=("in", value), v_return_objs=True)
+                    from apps.modules.auth.dal.role import RoleDal
+                    roles = await RoleDal.get_datas(limit=0, id=("in", value), v_return_objs=True)
                     if obj.roles:
                         obj.roles.clear()
                     for role in roles:
@@ -152,9 +148,8 @@ class UserDal(DalBase):
                 continue
             elif key == "dept_ids":
                 if value:
-                    from apps.modules.auth.dal.__init__ import get_dept_dal
-                    dept_dal = await get_dept_dal(self.db)
-                    depts = await dept_dal.get_datas(limit=0, id=("in", value), v_return_objs=True)
+                    from apps.modules.auth.dal.dept import DeptDal
+                    depts = await DeptDal.get_datas(limit=0, id=("in", value), v_return_objs=True)
                     if obj.depts:
                         obj.depts.clear()
                     for dept in depts:
@@ -262,6 +257,7 @@ class UserDal(DalBase):
         :return:
         """
         # 角色选择项
+        from apps.modules.auth.dal.role import RoleDal
         role_options = await RoleDal(self.db).get_datas(limit=0, v_return_objs=True, disabled=False, is_admin=False)
         role_item = self.import_headers[4]
         assert isinstance(role_item, dict)
